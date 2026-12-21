@@ -1,10 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { usePiAuth } from "@/contexts/pi-auth-context"
+import { loadKey, saveKey } from "@/lib/iram/persist"
 import { PRODUCT_CONFIG } from "@/lib/product-config"
 import { Spinner, cx } from "./ui-bits"
 import { SparkIcon, CheckCircleIcon, AlertIcon } from "./icons"
+
+const VIP_KEY = "iram.vip"
 
 type Status = "idle" | "success" | "error"
 
@@ -16,12 +19,27 @@ export function VipZonesButton({ className }: { className?: string }) {
   const [justUnlocked, setJustUnlocked] = useState(false)
 
   const sdk = piAuth?.sdk
-  const product = piAuth?.products?.find((p) => p.id === PRODUCT_CONFIG.PRODUCT_6b1ceb2c561d9799ffdec656)
-  const amount = product?.price_in_pi ?? 0.5
+  const product = piAuth?.products?.find((p) => p.id === PRODUCT_CONFIG.PRODUCT_6b2382bd5772154cbdbfc22a)
+  const amount = product?.price_in_pi ?? 0.05
   const quantity =
     piAuth?.restoredPurchases?.purchases?.find((p) => p.productId === product?.slug)?.quantity ?? 0
-  const unlocked = quantity > 0 || justUnlocked
+  const [savedUnlocked, setSavedUnlocked] = useState(false)
+  const unlocked = quantity > 0 || justUnlocked || savedUnlocked
   const disabled = loading || unlocked || !product || !sdk
+
+  useEffect(() => {
+    let cancelled = false
+    loadKey(VIP_KEY).then((blob) => {
+      if (!cancelled && blob?.unlocked === true) setSavedUnlocked(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (quantity > 0 && !savedUnlocked) saveKey(VIP_KEY, { unlocked: true })
+  }, [quantity, savedUnlocked])
 
   const purchase = async () => {
     if (!sdk || !product) {
@@ -36,6 +54,7 @@ export function VipZonesButton({ className }: { className?: string }) {
       const result = await sdk.makePurchase(product.slug)
       if (result.ok) {
         setJustUnlocked(true)
+        saveKey(VIP_KEY, { unlocked: true })
         setStatus("success")
         setMessage("تم فتح مناطق VIP السرية بنجاح")
       } else {

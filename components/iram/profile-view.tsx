@@ -66,7 +66,7 @@ export function ProfileView() {
             )
           })}
         </ul>
-        {rank.index < RANKS.length - 1 && <VipZonesButton className="pt-1" />}
+        <VipZonesButton className="pt-1" />
       </Card>
 
       {/* stats */}

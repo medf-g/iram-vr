@@ -3,6 +3,7 @@
 import { useIram } from "@/contexts/iram-context"
 import { LANGS } from "@/lib/iram/i18n"
 import { Card, SectionTitle, cx } from "./ui-bits"
+import { SaveCodePanel } from "./save-code-panel"
 import { GlobeIcon, SoundOnIcon, SoundOffIcon, InfoIcon, CheckIcon, StarIcon } from "./icons"
 
 export function SettingsView() {
@@ -67,6 +68,8 @@ export function SettingsView() {
           </button>
         </Card>
       </div>
+
+      <SaveCodePanel />
 
       {/* about */}
       <div>

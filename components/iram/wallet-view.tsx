@@ -3,21 +3,17 @@
 import React, { useState } from "react"
 import { useIram } from "@/contexts/iram-context"
 import { Button, Pill, cx } from "./ui-bits"
-import { CopyIcon, SendIcon, SparkIcon, ChainIcon, CheckCircleIcon } from "./icons"
+import { SendIcon, SparkIcon, ChainIcon, CheckCircleIcon } from "./icons"
+import { PiWalletAddress } from "./pi-wallet-address"
 import { DeveloperRewards } from "./developer-rewards"
 import { SupportDevelopersButton } from "./support-developers"
 import { VipZonesButton } from "./vip-zones-button"
+import { SbtGallery, useSbtBadges } from "./sbt-gallery"
 
 export function WalletView() {
   const { t, wallet, rewardPi, syncBlockchain } = useIram()
-  const [copied, setCopied] = useState(false)
+  const sbt = useSbtBadges()
   const [syncing, setSyncing] = useState(false)
-
-  const handleCopyAddress = () => {
-    navigator.clipboard.writeText(wallet.walletAddress)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
 
   const handleSync = () => {
     setSyncing(true)
@@ -51,7 +47,7 @@ export function WalletView() {
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg bg-card/50 p-3 text-center">
               <div className="text-xs text-muted-foreground">{t("nftCollection")}</div>
-              <div className="mt-1 text-lg font-bold text-accent">{wallet.nftCount}</div>
+              <div className="mt-1 text-lg font-bold text-accent tabular-nums">{sbt.count}</div>
             </div>
             <div className="rounded-lg bg-card/50 p-3 text-center">
               <div className="text-xs text-muted-foreground">{t("transactions")}</div>
@@ -61,18 +57,10 @@ export function WalletView() {
         </div>
 
         {/* Wallet Address */}
-        <div className="space-y-2">
-          <label className="block text-sm font-semibold text-foreground">{t("walletAddress")}</label>
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-card/50 p-3">
-            <code className="flex-1 break-all text-xs font-mono text-muted-foreground">{wallet.walletAddress}</code>
-            <button
-              onClick={handleCopyAddress}
-              className="iram-press shrink-0 rounded-lg bg-primary/15 p-2 text-primary hover:bg-primary/25 transition-colors"
-            >
-              {copied ? <CheckCircleIcon width={18} height={18} /> : <CopyIcon width={18} height={18} />}
-            </button>
-          </div>
-        </div>
+        <PiWalletAddress />
+
+        {/* Soulbound Badges */}
+        <SbtGallery badges={sbt.badges} />
 
         {/* VIP Zones */}
         <VipZonesButton />
