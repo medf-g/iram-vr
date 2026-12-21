@@ -215,3 +215,13 @@
     radial-gradient(120% 80% at 50% -10%, color-mix(in oklch, var(--iram-gold) 22%, transparent), transparent 60%),
     linear-gradient(180deg, oklch(0.24 0.05 262), oklch(0.19 0.03 265));
 }
+/* إخفاء شارة Powered by Netlify التي تغطي شريط المهام */
+a[href*="netlify.com"],
+.netlify-badge,
+#netlify-badge,
+iframe[title*="Netlify"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
