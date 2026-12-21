@@ -3,6 +3,18 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback, type ReactNode } from "react"
 import { usePiAuth } from "@/contexts/pi-auth-context"
 import { makeT, type Lang, type TFn, LANGS } from "@/lib/iram/i18n"
+import { pi } from "@/lib/pi"
+import {
+  loadKey,
+  saveKey,
+  setPersistUser,
+  flushDirty,
+  isUnverified,
+  bootRestore,
+  peekLocal,
+  unlockSaving,
+  getPersistUser,
+} from "@/lib/iram/persist"
 import {
   PROFILE_KEY,
   PREFS_KEY,
@@ -48,11 +60,6 @@ import {
   type TransactionType,
 } from "@/lib/iram/data"
 
-interface StateApi {
-  get: (key: string) => Promise<{ blob: Record<string, unknown> } | null>
-  set: (key: string, blob: Record<string, unknown>) => Promise<void>
-}
-
 interface IramContextType {
   ready: boolean
   storageWarning: boolean
@@ -87,7 +94,42 @@ interface IramContextType {
 const IramContext = createContext<IramContextType | undefined>(undefined)
 
 const KEYS = [PROFILE_KEY, PREFS_KEY, STATS_KEY, DISCOVERED_KEY, SHOWCASE_KEY, WALLET_KEY, CODEX_KEY]
+// badges and VIP status are owned by their own components; loading them here pulls the saved copy into the local mirror before the first screen
+const EXTRA_KEYS = ["iram.sbt", "iram.vip"]
 const DEFAULT_SHOWCASE: UserShowcaseState = { liked: [], saved: [] }
+
+type Blob = Record<string, unknown> | null
+
+function buildState(blobs: Blob[], fallbackName: string, forceHome: boolean) {
+  const [p, pr, st, dc, sh, w, cx] = blobs
+  const profile = sanitizeProfile(p)
+  const stats = sanitizeStats(st)
+  const discovered = sanitizeDiscovered(dc)
+  const codex = sanitizeCodex(cx)
+  const hasProgress =
+    discovered.length > 0 ||
+    stats.journeys.length > 0 ||
+    stats.badges.length > 0 ||
+    codex.cards.length > 0 ||
+    codex.gates.length > 0
+  // a returning player must land on Home, never on onboarding
+  let repaired = false
+  if (!profile.onboarded && (hasProgress || forceHome)) {
+    profile.onboarded = true
+    if (!profile.name) profile.name = fallbackName
+    repaired = true
+  }
+  return {
+    profile,
+    prefs: sanitizePrefs(pr),
+    stats,
+    discovered,
+    showcase: sanitizeShowcaseState(sh),
+    wallet: sanitizeWallet(w),
+    codex,
+    repaired,
+  }
+}
 
 export function IramProvider({ children }: { children: ReactNode }) {
   const { sdk, isAuthenticated } = usePiAuth()
@@ -103,10 +145,6 @@ export function IramProvider({ children }: { children: ReactNode }) {
   const [codex, setCodex] = useState<CodexState>(DEFAULT_CODEX)
   const [toasts, setToasts] = useState<Toast[]>([])
 
-  // in-memory fallback when SDK state is unavailable (App Studio iframe)
-  const memStore = useRef<Map<string, Record<string, unknown>>>(new Map())
-  const stateApiRef = useRef<StateApi | null>(null)
-
   // latest values for flush-on-unload
   const latest = useRef({ profile, prefs, stats, discovered, showcase, wallet, codex })
   useEffect(() => {
@@ -119,42 +157,35 @@ export function IramProvider({ children }: { children: ReactNode }) {
     setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== id)), 3200)
   }, [])
 
-  // ---- write scheduling with backoff ----
-  const timers = useRef<Record<string, ReturnType<typeof setTimeout> | null>>({})
-  const backoff = useRef<Record<string, number>>({})
-
-  const writeNow = useCallback(
-    async (key: string, blob: Record<string, unknown>) => {
-      const api = stateApiRef.current
-      if (!api) {
-        memStore.current.set(key, blob)
-        return
-      }
-      try {
-        await api.set(key, blob)
-        backoff.current[key] = 0
-        setStorageWarning(false)
-      } catch {
-        memStore.current.set(key, blob)
-        setStorageWarning(true)
-        const prev = backoff.current[key] || 1300
-        const nextDelay = Math.min(prev * 1.8, 30000)
-        backoff.current[key] = nextDelay
-        if (timers.current[key]) clearTimeout(timers.current[key]!)
-        timers.current[key] = setTimeout(() => writeNow(key, blob), nextDelay)
-      }
-    },
+  // Saves land in localStorage immediately and sync to the cloud in the background;
+  // cloud failures are retried silently.
+  const scheduleSave = useCallback(
+    (key: string, blob: Record<string, unknown>) => saveKey(key, blob, { immediate: true }),
     [],
   )
 
-  const scheduleSave = useCallback(
-    (key: string, blob: Record<string, unknown>) => {
-      memStore.current.set(key, blob)
-      if (timers.current[key]) clearTimeout(timers.current[key]!)
-      timers.current[key] = setTimeout(() => writeNow(key, blob), 1300)
-    },
-    [writeNow],
-  )
+  const applyState = useCallback((s: ReturnType<typeof buildState>) => {
+    setProfile(s.profile)
+    setPrefs(s.prefs)
+    setStats(s.stats)
+    setDiscovered(s.discovered)
+    setShowcase(s.showcase)
+    setWallet(s.wallet)
+    setCodex(s.codex)
+  }, [])
+
+  // ---- instant restore: read the fixed save key synchronously, before Pi authentication finishes ----
+  const bootUser = useRef<string | null>(null)
+  useEffect(() => {
+    if (!bootRestore()) return
+    const user = getPersistUser()
+    bootUser.current = user
+    const s = buildState(KEYS.map(peekLocal), user, true)
+    applyState(s)
+    setReady(true)
+    unlockSaving()
+    if (s.repaired) saveKey(PROFILE_KEY, profileToBlob(s.profile), { immediate: true })
+  }, [applyState])
 
   // ---- initial load ----
   useEffect(() => {
@@ -162,60 +193,59 @@ export function IramProvider({ children }: { children: ReactNode }) {
     let cancelled = false
 
     const run = async () => {
-      const anySdk = sdk as unknown as { state?: StateApi } | null
-      const api = anySdk?.state ?? null
-      stateApiRef.current = api
-
-      const read = async (key: string): Promise<Record<string, unknown> | null> => {
-        if (!api) return memStore.current.get(key) ?? null
+      // the Pi username is the permanent save key, so wait for it before loading anything
+      let username: string | null = null
+      for (let attempt = 0; attempt < 20 && !username; attempt++) {
         try {
-          const rec = await api.get(key)
-          return rec?.blob ?? null
+          username = pi.auth.getUser()?.username ?? null
         } catch {
-          return memStore.current.get(key) ?? null
+          username = null
         }
+        if (!username) await new Promise((r) => setTimeout(r, 400))
+        if (cancelled) return
+      }
+      setPersistUser(username)
+
+      // the instant restore already put this player on Home with saved data: never overwrite it
+      if (bootUser.current && bootUser.current === getPersistUser()) {
+        flushDirty()
+        const missing = KEYS.filter((k) => !peekLocal(k))
+        if (missing.length > 0) {
+          await Promise.all([...missing, ...EXTRA_KEYS].map(loadKey))
+          if (cancelled) return
+          setStorageWarning(KEYS.some((k) => isUnverified(k)))
+        }
+        return
       }
 
-      const [p, pr, st, dc, sh, w, cx] = await Promise.all(KEYS.map(read))
+      const blobs = await Promise.all(KEYS.map(loadKey))
+      await Promise.all(EXTRA_KEYS.map(loadKey))
       if (cancelled) return
 
-      setProfile(sanitizeProfile(p))
-      setPrefs(sanitizePrefs(pr))
-      setStats(sanitizeStats(st))
-      setDiscovered(sanitizeDiscovered(dc))
-      setShowcase(sanitizeShowcaseState(sh))
-      setWallet(sanitizeWallet(w))
-      setCodex(sanitizeCodex(cx))
+      const s = buildState(blobs, username ?? "Explorer", false)
+      applyState(s)
+      setStorageWarning(KEYS.some((k) => isUnverified(k)))
       setReady(true)
+      // saving opens only now that saved data has been read and applied
+      unlockSaving()
+      if (s.repaired) saveKey(PROFILE_KEY, profileToBlob(s.profile), { immediate: true })
     }
 
     run()
     return () => {
       cancelled = true
     }
-  }, [isAuthenticated, sdk])
+  }, [isAuthenticated, sdk, applyState])
 
   // ---- flush on hide ----
   useEffect(() => {
-    const flush = () => {
-      const api = stateApiRef.current
-      if (!api) return
-      const { profile, prefs, stats, discovered, showcase, wallet, codex } = latest.current
-      void api.set(CODEX_KEY, codexToBlob(codex)).catch(() => {})
-      void api.set(PROFILE_KEY, profileToBlob(profile)).catch(() => {})
-      void api.set(PREFS_KEY, prefsToBlob(prefs)).catch(() => {})
-      void api.set(STATS_KEY, statsToBlob(stats)).catch(() => {})
-      void api.set(DISCOVERED_KEY, discoveredToBlob(discovered)).catch(() => {})
-      void api.set(SHOWCASE_KEY, showcaseStateToBlob(showcase)).catch(() => {})
-      void api.set(WALLET_KEY, walletToBlob(wallet)).catch(() => {})
-    }
     const onHide = () => {
-      if (document.visibilityState === "hidden") flush()
+      if (document.visibilityState === "hidden") flushDirty()
     }
-    window.addEventListener("pagehide", flush)
+    window.addEventListener("pagehide", flushDirty)
     document.addEventListener("visibilitychange", onHide)
     return () => {
-      window.removeEventListener("pagehide", flush)
+      window.removeEventListener("pagehide", flushDirty)
       document.removeEventListener("visibilitychange", onHide)
     }
   }, [])
