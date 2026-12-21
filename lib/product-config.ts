@@ -4,4 +4,5 @@ export const PRODUCT_CONFIG = {
   PRODUCT_6b1ce6cf744c6df4ca360d42: "6b1ce6cf744c6df4ca360d42",
   PRODUCT_6b1ceafc65fe1562e1fb0164: "6b1ceafc65fe1562e1fb0164",
   PRODUCT_6b1ceb2c561d9799ffdec656: "6b1ceb2c561d9799ffdec656",
+  PRODUCT_6b2382bd5772154cbdbfc22a: "6b2382bd5772154cbdbfc22a",
 } as const;

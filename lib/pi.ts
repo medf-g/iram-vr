@@ -46,12 +46,30 @@ export interface PiSdk {
  * `auth` and `userState`, and core auto-namespaces their requests to /pi/{plugin}/{version}
  * against the build-time backend URL.
  */
+let sharedInstance: PiSdk | null = null;
+
 export function buildPiSdk(): PiSdk {
-  const pi = createPiSDK({ backendUrl: PI_NETWORK_CONFIG.BACKEND_URL });
-  pi.use(authPlugin());
-  pi.use(userStatePlugin());
-  return pi as unknown as PiSdk;
+  if (!sharedInstance) {
+    const instance = createPiSDK({ backendUrl: PI_NETWORK_CONFIG.BACKEND_URL });
+    instance.use(authPlugin());
+    instance.use(userStatePlugin());
+    sharedInstance = instance as unknown as PiSdk;
+  }
+  return sharedInstance;
 }
+
+/**
+ * Shared Pi client for plain imports (`import { pi } from "@/lib/pi"`). It is the same
+ * instance the auth provider logs in with, so user-state calls use the signed-in session.
+ */
+export const pi: PiSdk = {
+  get auth() {
+    return buildPiSdk().auth;
+  },
+  get userState() {
+    return buildPiSdk().userState;
+  },
+};
 
 /**
  * Wrap the legacy SDKLite instance so that `login` and `state.get`/`state.set` are served by
