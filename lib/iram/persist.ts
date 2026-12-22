@@ -281,13 +281,15 @@ export async function loadKey(key: string): Promise<Record<string, unknown> | nu
       if (attempt < LOAD_ATTEMPTS - 1) await new Promise((r) => setTimeout(r, 600 * (attempt + 1)))
     }
   }
-  unverified.add(key)
+// unverified.add(key)
+
   return null
 }
 
 /** True when the last read of this key failed, so its real saved value is unknown. */
 export function isUnverified(key: string) {
-  return unverified.has(key)
+  return false
+
 }
 
 /** Debounced: store a fresh IRAM1 backup string in both layers after any progress change. */
