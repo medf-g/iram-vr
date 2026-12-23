@@ -198,6 +198,8 @@ export function CodexView({ onSelectCreation }: { onSelectCreation: (creation: C
       )}
 
       {tab === "community" && <ShowcaseView onSelectCreation={onSelectCreation} />}
+ <AlFajrPuzzleCard />
+
     </div>
   )
 }
