@@ -9,6 +9,7 @@ import { BookIcon, MapIcon, MedalIcon, StarIcon } from "./icons"
 import { SymbolGlyph } from "./lore-card"
 import { NarrationButton } from "./narration-button"
 import { ShowcaseView } from "./showcase-view"
+import { AlFajrPuzzleCard } from "./al-fajr-puzzle"
 
 type CodexTab = "artifacts" | "manuscripts" | "records" | "community"
 
