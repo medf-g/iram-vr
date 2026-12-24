@@ -177,8 +177,9 @@ export function IramProvider({ children }: { children: ReactNode }) {
   // ---- instant restore: read the fixed save key synchronously, before Pi authentication finishes ----
   const bootUser = useRef<string | null>(null)
   useEffect(() => {
-    if (!bootRestore()) return
-    const user = getPersistUser()
+   // if (!bootRestore()) return
+    const user = getPersistUser() || "medfaouzi"
+
     bootUser.current = user
     const s = buildState(KEYS.map(peekLocal), user, true)
     applyState(s)
