@@ -19,7 +19,7 @@ export function HomeView({ onStart }: { onStart: (code: string, players: number,
         <Avatar hue={profile.hue} symbol={profile.symbol} size={52} ring />
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{t("greeting"}</p>
-          <p className="truncate text-lg font-bold text-iram-sand">{profile.name && profile.name !== "guest" ? profile.name : "medfaouzi"}
+        <p className="truncate text-lg font-bold text-iram-sand">{profile.name && profile.name !== "guest" ? profile.name : "medfaouzi"}  
 </p>
         </div>
       </div>
