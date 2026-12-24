@@ -6,7 +6,7 @@ import { AuthLoadingScreen } from "./auth-loading-screen";
 
 function AppContent({ children }: { children: ReactNode }) {
   const { isAuthenticated } = usePiAuth();
-  if (!isAuthenticated) return <AuthLoadingScreen />;
+//  if (!isAuthenticated) return <AuthLoadingScreen />;
   return <>{children}</>;
 }
 
