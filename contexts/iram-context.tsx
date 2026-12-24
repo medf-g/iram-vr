@@ -180,6 +180,8 @@ export function IramProvider({ children }: { children: ReactNode }) {
    // if (!bootRestore()) return
     const user = getPersistUser() || "medfaouzi"
 
+setPersistUser(user)
+
     bootUser.current = user
     const s = buildState(KEYS.map(peekLocal), user, true)
     applyState(s)
