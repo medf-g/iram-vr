@@ -134,7 +134,7 @@ function buildState(blobs: Blob[], fallbackName: string, forceHome: boolean) {
 export function IramProvider({ children }: { children: ReactNode }) {
   const { sdk, isAuthenticated } = usePiAuth()
 
-  const [ready, setReady] = useState(true)
+  const [ready, setReady] = useState(false)
   const [storageWarning, setStorageWarning] = useState(false)
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE)
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS)
