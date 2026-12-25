@@ -414,6 +414,7 @@ export function importSaveCode(code: string): ImportResult {
   if (total > MAX_TOTAL_BYTES) return { ok: false, reason: "size" }
   if (accepted.length === 0) return { ok: false, reason: "empty" }
 
-  for (const [name, blob] of accepted) saveKey(name, blob, { immediate: true })
+ isDataLoaded = true
+ for (const [name, blob] of accepted) saveKey(name, blob, { immediate: true })
   return { ok: true, count: accepted.length }
 }
