@@ -21,6 +21,7 @@ export function HomeView({ onStart }: { onStart: (code: string, players: number,
           <p className="text-xs text-muted-foreground">{t("greeting"}</p>
                   <p className="truncate text-lg font-bold text-iram-sand">medfaouzi</p>
 
+
         </div>
       </div>
 
