@@ -238,8 +238,8 @@ function bindListeners() {
 
 /** Save locally right away, then sync to the cloud in the background. Never throws. */
 export function saveKey(key: string, blob: Record<string, unknown>, opts?: { immediate?: boolean }) {
-  if (typeof window === "undefined" || !isDataLoaded) return
-  if (unverified.has(key)) return
+  if (typeof window === "undefined" ) return
+  //if (unverified.has(key)) return
   writeLocal(key, { blob, ts: Date.now(), dirty: true })
   if (key !== BACKUP_KEY) scheduleBackup()
   const existing = pushTimers.get(key)
