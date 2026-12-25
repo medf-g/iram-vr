@@ -269,9 +269,9 @@ setPersistUser(user)
   const commitProfile = useCallback(
     (next: Profile) => {
       setProfile(next)
-      scheduleSave(PROFILE_KEY, profileToBlob(next))
+      saveKey(PROFILE_KEY, profileToBlob(next))
     },
-    [scheduleSave],
+    [],
   )
   const commitPrefs = useCallback(
     (next: Prefs) => {
