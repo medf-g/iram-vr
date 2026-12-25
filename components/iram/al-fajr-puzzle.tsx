@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import {
   SBT_RANKS,
   NFT_RELICS,
@@ -11,10 +11,22 @@ import {
 export function AlFajrPuzzleCard() {
   const [answer, setAnswer] = useState('');
   const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
+  useEffect(() => {
+    if (typeof window !== 'undefined' && localStorage.getItem('iram_alfajr_solved') === 'true') {
+      setStatus('correct');
+      const savedAnswer = localStorage.getItem('iram_alfajr_answer');
+      if (savedAnswer) setAnswer(savedAnswer);
+    }
+  }, []);
 
   const handleCheck = () => {
     if (verifyAlFajrAnswer(answer)) {
       setStatus('correct');
+            if (typeof window !== 'undefined') {
+        localStorage.setItem('iram_alfajr_solved', 'true');
+        localStorage.setItem('iram_alfajr_answer', answer);
+      }
+
     } else {
       setStatus('wrong');
     }
