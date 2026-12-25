@@ -210,7 +210,7 @@ setPersistUser(user)
       setPersistUser(username)
 
       // the instant restore already put this player on Home with saved data: never overwrite it
-      if (bootUser.current && bootUser.current === getPersistUser()) {
+      if (bootUser.current ){
         flushDirty()
         const missing = KEYS.filter((k) => !peekLocal(k))
         if (missing.length > 0) {
