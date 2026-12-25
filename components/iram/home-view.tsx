@@ -18,7 +18,7 @@ export function HomeView({ onStart }: { onStart: (code: string, players: number,
       <div className="flex items-center gap-3">
         <Avatar hue={profile.hue} symbol={profile.symbol} size={52} ring />
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{t("greeting"}</p>
+          <p className="text-xs text-muted-foreground">{t("greeting")}</p>
                   <p className="truncate text-lg font-bold text-iram-sand">medfaouzi</p>
 
 
