@@ -42,42 +42,71 @@ export function VipZonesButton({ className }: { className?: string }) {
   }, [quantity, savedUnlocked])
 
   const purchase = async () => {
-    if (!sdk || !product) {
+    const pi = (window as unknown as { Pi?: any }).Pi
+    if (!pi) {
       setStatus("error")
-      setMessage("المنتج غير متاح حالياً")
+      setMessage("يرجى فتح التطبيق داخل متصفح Pi Browser لإتمام الدفع")
       return
     }
     setLoading(true)
     setStatus("idle")
     setMessage("")
+
     try {
-      const result = await sdk.makePurchase(product.slug)
-      if (result.ok) {
-        setJustUnlocked(true)
-        saveKey(VIP_KEY, { unlocked: true })
-        setStatus("success")
-        setMessage("تم فتح مناطق VIP السرية بنجاح")
-      } else {
-        setStatus("error")
-        setMessage("فشلت عملية الشراء")
-      }
-    } catch (error) {
-      const code = (error as { code?: string } | null)?.code
+      pi.createPayment(
+        {
+          amount: 0.05,
+          memo: "Unlock VIP Zones - IRAM VR",
+          metadata: { product: "vip_zones" },
+        },
+        {
+          onReadyForServerApproval: async (paymentId: string) => {
+            const res = await fetch("/api/payments/approve", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId }),
+            })
+            if (!res.ok) throw new Error("Approval failed")
+          },
+          onReadyForServerCompletion: async (paymentId: string, txid: string) => {
+            const res = await fetch("/api/payments/complete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId, txid }),
+            })
+            if (!res.ok) throw new Error("Completion failed")
+            setJustUnlocked(true)
+            saveKey(VIP_KEY, { unlocked: true })
+            setStatus("success")
+            setMessage("تم فتح مناطق VIP السرية بنجاح")
+            setLoading(false)
+          },
+          onCancel: () => {
+            setStatus("error")
+            setMessage("تم إلغاء عملية الشراء")
+            setLoading(false)
+          },
+          onError: () => {
+            setStatus("error")
+            setMessage("حدث خطأ أثناء معالجة الشراء")
+            setLoading(false)
+          },
+        }
+      )
+    } catch {
       setStatus("error")
-      if (code === "product_not_found") setMessage("المنتج غير موجود")
-      else if (code === "purchase_cancelled") setMessage("تم إلغاء عملية الشراء")
-      else setMessage("حدث خطأ أثناء معالجة الشراء")
-    } finally {
+      setMessage("حدث خطأ أثناء معالجة الشراء")
       setLoading(false)
     }
   }
-
+  
   return (
     <div className={cx("space-y-2", className)}>
       <button
         type="button"
         onClick={purchase}
-        disabled={disabled}
+        disabled={loading || unlocked}
+
         aria-busy={loading}
         className={cx(
           "iram-press flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-3.5",
@@ -89,7 +118,7 @@ export function VipZonesButton({ className }: { className?: string }) {
         {loading ? <Spinner /> : unlocked ? <CheckCircleIcon width={18} height={18} /> : <SparkIcon width={18} height={18} />}
         <span>{unlocked ? "مناطق VIP مفتوحة" : `Unlock VIP Zones (${amount} Pi)`}</span>
       </button>
-      {!product && <p className="text-xs text-muted-foreground">المنتج غير متاح حالياً</p>}
+      
       {status !== "idle" && message && (
         <p
           role="status"
