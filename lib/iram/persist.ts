@@ -103,7 +103,7 @@ function adoptLegacyEntries(user: string) {
 }
 
 function persistSnapshot() {
-  if (!isDataLoaded || typeof window === "undefined") return
+  if ( typeof window === "undefined") return
   try {
     snapshot.at = Date.now()
     const text = JSON.stringify(snapshot)
