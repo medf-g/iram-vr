@@ -39,7 +39,7 @@ const IRAM_ARTIFACTS: (ArtifactItem & { fullStory: string; impact: string })[] =
       "بلورة أثرية متبلورة من عقيق نادر ومحاطة بحلقات برونزية فلكية تدور حول نفسها ذاتياً. وفقاً للأساطير، كانت تُستخدم كأداة توجيه في قاعة العرش لفتح البوابة السماوية للمدينة.",
     impact: "تُعد المفتاح الأساسي لتفعيل بيئة الـ VR لمناطق الـ VIP والاستكشاف العميق.",
     rarity: "mythic",
-    imageUrl: "/artifacts/1798386057698",
+    imageUrl: "/artifacts/1798386057698.jpg",
     sbtCode: "SBT-IRAM-KEY-VIP01",
     owned: false,
     vipOnly: true,
@@ -53,7 +53,7 @@ const IRAM_ARTIFACTS: (ArtifactItem & { fullStory: string; impact: string })[] =
       "الكتاب المذهب الأعظم المحفوظ في صندوق مرصع، يحتوي على الأسرار المعمارية والفلكية التي اعتمد عليها الملك شدّاد في تشييد أعمدة إرم، مصحوباً بتعويذات ورسومات هندسية لم تُعرض من قبل.",
     impact: "تمنح المستكشف وصولاً كاملاً لمكتبة الوثائق السرية والقطع الحصرية.",
     rarity: "mythic",
-    imageUrl: "/1798386067764.jpg
+    imageUrl: "/1798386067764.jpg",
     sbtCode: "SBT-IRAM-CODEX-VIP02",
     owned: false,
     vipOnly: true,
