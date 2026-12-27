@@ -13,7 +13,8 @@ const IRAM_ARTIFACTS: (ArtifactItem & { fullStory: string; impact: string })[] =
       "لوح حجري من البازلت الأسود عُثر عليه عند أطراف صحراء الأحقاف، منقوش بخط المسند القديم ومخططات فلكية دقيقة تُظهر حركة النجوم والبروج كما رصدها بناة إرم قبل آلاف السنين لتحديد مواسم المياه والعبور.",
     impact: "يمنح اللاعب أولى إحداثيات البوصلة الفلكية لبدء رحلة الاستكشاف.",
     rarity: "common",
-    imageUrl: "/artifacts/report_4e24ed_4.jpg",
+    imageUrl: "/artifacts/1798386037077.jpg",
+
     sbtCode: "SBT-IRAM-ASTRO-01",
     owned: true,
   },
@@ -25,7 +26,8 @@ const IRAM_ARTIFACTS: (ArtifactItem & { fullStory: string; impact: string })[] =
       "رقّ جلدي قديم مشفر بخرائط هندسية دقيقة، يصف الممرات السرية السبعة الممتدة تحت الكثبان الرملية المؤدية لقلب المدينة المفقودة، مع نقوش تصف هندسة الري المعجزة للأعمدة.",
     impact: "تفتح للمستكشف خرائط الأنفاق والممرات الفرعية المخفية.",
     rarity: "rare",
-    imageUrl: "/artifacts/b5e38df4.jpg",
+    imageUrl: "/artifacts/1798386048951.jpg",
+
     sbtCode: "SBT-IRAM-SCROLL-02",
     owned: false,
   },
@@ -37,7 +39,7 @@ const IRAM_ARTIFACTS: (ArtifactItem & { fullStory: string; impact: string })[] =
       "بلورة أثرية متبلورة من عقيق نادر ومحاطة بحلقات برونزية فلكية تدور حول نفسها ذاتياً. وفقاً للأساطير، كانت تُستخدم كأداة توجيه في قاعة العرش لفتح البوابة السماوية للمدينة.",
     impact: "تُعد المفتاح الأساسي لتفعيل بيئة الـ VR لمناطق الـ VIP والاستكشاف العميق.",
     rarity: "mythic",
-    imageUrl: "/artifacts/1787730132793393623.jpg",
+    imageUrl: "/artifacts/1798386057698.
     sbtCode: "SBT-IRAM-KEY-VIP01",
     owned: false,
     vipOnly: true,
@@ -51,7 +53,7 @@ const IRAM_ARTIFACTS: (ArtifactItem & { fullStory: string; impact: string })[] =
       "الكتاب المذهب الأعظم المحفوظ في صندوق مرصع، يحتوي على الأسرار المعمارية والفلكية التي اعتمد عليها الملك شدّاد في تشييد أعمدة إرم، مصحوباً بتعويذات ورسومات هندسية لم تُعرض من قبل.",
     impact: "تمنح المستكشف وصولاً كاملاً لمكتبة الوثائق السرية والقطع الحصرية.",
     rarity: "mythic",
-    imageUrl: "/artifacts/5b8d51-0-final.jpg",
+    imageUrl: "/1798386067764.jpg
     sbtCode: "SBT-IRAM-CODEX-VIP02",
     owned: false,
     vipOnly: true,
