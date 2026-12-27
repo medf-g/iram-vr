@@ -206,6 +206,15 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
         version: "2.0",
         sandbox: PI_NETWORK_CONFIG.SANDBOX,
       });
+            try {
+        await window.Pi.authenticate(
+          ["username", "payments", "wallet_address"],
+          () => {}
+        );
+      } catch (authErr) {
+        console.warn("[PiAuth] authenticate warning:", authErr);
+      }
+
       setAuthMessage("Loading SDKLite...");
       await loadSDKLite();
 
