@@ -6,6 +6,7 @@ import { MAX_PLAYERS, makeTourCode, formatDate, formatDuration, type JourneyReco
 import { Button, Card, Avatar, cx, inputClass, SectionTitle, EmptyState } from "./ui-bits"
 import { SupportDevelopersBadge } from "./support-developers"
 import { PlusIcon, UsersIcon, CompassIcon, ClockIcon, MapIcon } from "./icons"
+import { MuseumShowcase } from "./museum-showcase"
 
 export function HomeView({ onStart }: { onStart: (code: string, players: number, joining: boolean) => void }) {
   const { t, profile, stats, lang } = useIram()
@@ -102,6 +103,18 @@ export function HomeView({ onStart }: { onStart: (code: string, players: number,
             ))}
           </div>
         )}
+      </div>
+      <div className="mt-6">
+        <MuseumShowcase
+          onUnlockVip={() => {
+            const vipBtn = document.querySelector<HTMLButtonElement>("[data-vip-unlock]")
+            if (vipBtn) {
+              vipBtn.click()
+            } else {
+              window.scrollTo({ top: 0, behavior: "smooth" })
+            }
+          }}
+        />
       </div>
 
       <SupportDevelopersBadge />
