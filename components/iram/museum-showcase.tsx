@@ -53,7 +53,7 @@ const IRAM_ARTIFACTS: (ArtifactItem & { fullStory: string; impact: string })[] =
       "الكتاب المذهب الأعظم المحفوظ في صندوق مرصع، يحتوي على الأسرار المعمارية والفلكية التي اعتمد عليها الملك شدّاد في تشييد أعمدة إرم، مصحوباً بتعويذات ورسومات هندسية لم تُعرض من قبل.",
     impact: "تمنح المستكشف وصولاً كاملاً لمكتبة الوثائق السرية والقطع الحصرية.",
     rarity: "mythic",
-    imageUrl: "/1798386067764.jpg",
+    imageUrl: "/artifacts/1798386067764.jpg",
     sbtCode: "SBT-IRAM-CODEX-VIP02",
     owned: false,
     vipOnly: true,
