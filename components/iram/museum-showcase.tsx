@@ -39,7 +39,7 @@ const IRAM_ARTIFACTS: (ArtifactItem & { fullStory: string; impact: string })[] =
       "بلورة أثرية متبلورة من عقيق نادر ومحاطة بحلقات برونزية فلكية تدور حول نفسها ذاتياً. وفقاً للأساطير، كانت تُستخدم كأداة توجيه في قاعة العرش لفتح البوابة السماوية للمدينة.",
     impact: "تُعد المفتاح الأساسي لتفعيل بيئة الـ VR لمناطق الـ VIP والاستكشاف العميق.",
     rarity: "mythic",
-    imageUrl: "/artifacts/1798386057698.
+    imageUrl: "/artifacts/1798386057698",
     sbtCode: "SBT-IRAM-KEY-VIP01",
     owned: false,
     vipOnly: true,
