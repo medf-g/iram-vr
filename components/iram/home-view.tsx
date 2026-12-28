@@ -7,6 +7,7 @@ import { Button, Card, Avatar, cx, inputClass, SectionTitle, EmptyState } from "
 import { SupportDevelopersBadge } from "./support-developers"
 import { PlusIcon, UsersIcon, CompassIcon, ClockIcon, MapIcon } from "./icons"
 import { MuseumShowcase } from "./museum-showcase"
+import { VipZonesButton } from "./vip-zones-button"
 
 export function HomeView({ onStart }: { onStart: (code: string, players: number, joining: boolean) => void }) {
   const { t, profile, stats, lang } = useIram()
@@ -115,6 +116,9 @@ export function HomeView({ onStart }: { onStart: (code: string, players: number,
             }
           }}
         />
+      </div>
+      <div className="mt-3">
+        <VipZonesButton />
       </div>
 
       <SupportDevelopersBadge />
