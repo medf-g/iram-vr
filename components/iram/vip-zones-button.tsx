@@ -86,19 +86,21 @@ export function VipZonesButton({ className }: { className?: string }) {
             setMessage("تم إلغاء عملية الشراء")
             setLoading(false)
           },
-          onError: () => {
-            setStatus("error")
-            setMessage("حدث خطأ أثناء معالجة الشراء")
-            setLoading(false)
-          },
-        }
-      )
-    } catch {
-      setStatus("error")
-      setMessage("حدث خطأ أثناء معالجة الشراء")
-      setLoading(false)
-    }
+                  onError: (err: any) => {
+          setStatus("error")
+          setMessage(err?.message || "حدث خطأ أثناء معالجة الشراء")
+          setLoading(false)
+        },
+      }
+    )
+  } catch (err: any) {
+    setStatus("error")
+    setMessage(err?.message || "حدث خطأ أثناء معالجة الشراء")
+    setLoading(false)
   }
+
+    }
+  
   
   return (
     <div className={cx("space-y-2", className)}>
