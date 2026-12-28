@@ -106,6 +106,7 @@ export function VipZonesButton({ className }: { className?: string }) {
         type="button"
         onClick={purchase}
         disabled={loading || unlocked}
+        data-vip-unlock="true"
 
         aria-busy={loading}
         className={cx(
