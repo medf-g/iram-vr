@@ -52,10 +52,11 @@ export function VipZonesButton({ className }: { className?: string }) {
     setStatus("idle")
     setMessage("")
 
-        try {
-      
+            try {
+      await pi.authenticate(["username", "payments"], () => {});
       pi.createPayment(
-      {
+        {
+
 
           amount: 0.05,
           memo: "Unlock VIP Zones - IRAM VR",
