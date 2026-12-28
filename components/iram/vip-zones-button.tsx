@@ -53,7 +53,7 @@ export function VipZonesButton({ className }: { className?: string }) {
     setMessage("")
 
         try {
-      await pi.authenticate(["username", "payments"], () => {})
+      
       pi.createPayment(
       {
 
