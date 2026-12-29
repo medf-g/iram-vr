@@ -8,6 +8,7 @@ import { SupportDevelopersBadge } from "./support-developers"
 import { PlusIcon, UsersIcon, CompassIcon, ClockIcon, MapIcon } from "./icons"
 import { MuseumShowcase } from "./museum-showcase"
 import { VipZonesButton } from "./vip-zones-button"
+import { IramTokensShowcase } from "./iram-tokens"
 
 export function HomeView({ onStart }: { onStart: (code: string, players: number, joining: boolean) => void }) {
   const { t, profile, stats, lang } = useIram()
@@ -120,6 +121,13 @@ export function HomeView({ onStart }: { onStart: (code: string, players: number,
       <div className="mt-3">
         <VipZonesButton />
       </div>
+      <div className="mt-4 rounded-xl border border-amber-500/20 bg-white/5 px-4 py-2.5 text-center backdrop-blur-md">
+        <p className="text-xs font-medium text-amber-200/90">
+          🛡️ 100% خالٍ من الإعلانات — تجربة متحفية افتراضية نقية ومُعزّزة بـ Pi Network
+        </p>
+      </div>
+
+      <IramTokensShowcase />
 
       <SupportDevelopersBadge />
     </div>
