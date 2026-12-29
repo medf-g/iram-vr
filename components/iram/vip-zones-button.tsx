@@ -51,9 +51,17 @@ export function VipZonesButton({ className }: { className?: string }) {
     setLoading(true)
     setStatus("idle")
     setMessage("")
+ try {
+               setMessage("Authenticating with Pi...");
+   const authTimeout = new Promise((_, reject) =>
+     setTimeout(() => reject(new Error("Pi authenticate timeout — check App URL in Develop Portal")), 8000)
+   );
+   await Promise.race([
+     pi.authenticate(["username", "payments"], () => {}),
+     authTimeout,
+   ]);
+   setMessage("Opening Pi Wallet...");
 
-            try {
-      await pi.authenticate(["username", "payments"], () => {});
       pi.createPayment(
         {
 
